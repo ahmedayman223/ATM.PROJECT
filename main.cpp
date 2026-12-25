@@ -1,5 +1,5 @@
 #include <iostream>
-#include <string>
+#include <cmath>
 using namespace std;
 
 class Account {
@@ -15,16 +15,24 @@ public:
         balance = b;
     }
 
-    bool checkPin(int p) {
-        return (p == pin);
+    bool authenticate(int id, int p) const {
+        return id == accountID && p == pin;
     }
 
     void deposit(double amount) {
+        if (!isfinite(amount) || amount <= 0 || !isfinite(balance + amount)) {
+            cout << "Invalid amount!" << endl;
+            return;
+        }
         balance += amount;
         cout << "Deposit successful. New balance: " << balance << endl;
     }
 
     void withdraw(double amount) {
+        if (!isfinite(amount) || amount <= 0) {
+            cout << "Invalid amount!" << endl;
+            return;
+        }
         if (amount <= balance) {
             balance -= amount;
             cout << "Withdrawal successful. New balance: " << balance << endl;
@@ -43,11 +51,11 @@ int main() {
 
     int id, pin;
     cout << "Enter Account ID: ";
-    cin >> id;
+    if (!(cin >> id)) return 1;
     cout << "Enter PIN: ";
-    cin >> pin;
+    if (!(cin >> pin)) return 1;
 
-    if (id == 12345 && acc1.checkPin(pin)) {
+    if (acc1.authenticate(id, pin)) {
         int choice;
         do {
             cout << "\n---- ATM Menu ----\n";
@@ -56,19 +64,19 @@ int main() {
             cout << "3. Withdraw\n";
             cout << "4. Exit\n";
             cout << "Choose: ";
-            cin >> choice;
+            if (!(cin >> choice)) return 1;
 
             if (choice == 1) {
                 acc1.checkBalance();
             } else if (choice == 2) {
                 double amt;
                 cout << "Enter amount to deposit: ";
-                cin >> amt;
+                if (!(cin >> amt)) return 1;
                 acc1.deposit(amt);
             } else if (choice == 3) {
                 double amt;
                 cout << "Enter amount to withdraw: ";
-                cin >> amt;
+                if (!(cin >> amt)) return 1;
                 acc1.withdraw(amt);
             } else if (choice == 4) {
                 cout << "Thank you for using ATM!\n";
@@ -83,3 +91,4 @@ int main() {
 
     return 0;
 }
+
